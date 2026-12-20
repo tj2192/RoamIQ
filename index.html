@@ -751,14 +751,14 @@ function confSection(level, reason, rows){
   const lvl = level.toLowerCase().includes('high') ? 'High' : level.toLowerCase().includes('fairly') ? 'Medium' : 'Low';
   const c = cfg[lvl];
   const srcCount = rows.length;
-  const srcItems = rows.map(r=>
-    `<div style="display:grid;grid-template-columns:80px 1fr auto;gap:16px;padding:6px 0;border-bottom:1px solid var(--border);align-items:center;">
+  const srcItems = rows.map((r,i)=>
+    `<div style="display:grid;grid-template-columns:80px 1fr auto;gap:16px;padding:6px 0;${i<rows.length-1?'border-bottom:1px solid var(--border);':''}align-items:center;">
       <span style="font-size:13px;font-weight:600;color:var(--text);">${r.source}</span>
       <span style="font-size:13px;color:var(--text2);line-height:1.55;">${r.t}</span>
       <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px;color:var(--text3);cursor:pointer;" onclick="showToast('Opening ${r.source} data…')" title="View source"></i>
     </div>`
   ).join('');
-  return `<div style="border-top:1px solid var(--border);margin-top:24px;padding-top:20px;">
+  return `<div style="border-top:1px solid var(--border);margin-top:24px;padding:20px 0;">
     <div onclick="toggleConf('${id}')" style="display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;">
       <span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 12px;border-radius:var(--rpill);background:${c.bg};color:${c.color};">
         <i class="fa-solid ${c.icon}" style="font-size:10px;"></i> ${c.score} confidence
