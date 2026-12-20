@@ -35,7 +35,7 @@
 [data-theme="dark"]{--accent:#5B8FFF;--green:#2DB974;--red:#E84545;--amber:#D4900A;}
 
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--fb);font-size:14px;line-height:1.5;overflow:hidden;transition:background .25s,color .25s;}
-.app{display:grid;grid-template-columns:240px 1fr;height:100vh;overflow:hidden;}
+.app{display:grid;grid-template-columns:240px 1fr;height:100vh;height:100dvh;overflow:hidden;}
 
 /* SIDEBAR */
 .sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:background .25s,border-color .25s;}
@@ -323,6 +323,49 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 .act-tab{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--rpill);padding:6px 14px;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;font-family:var(--fb);display:inline-flex;align-items:center;gap:5px;transition:all .15s;}
 .act-tab:hover{border-color:var(--accent);color:var(--text);}
 .act-tab.act-tab-on{background:var(--accent);border-color:var(--accent);color:#fff;}
+/* MOBILE MENU (hidden on desktop) */
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0;}
+.tb-left .t-name,.tb-left .t-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.menu-btn{display:none;width:36px;height:36px;border-radius:var(--r2);border:1px solid var(--border);background:var(--surface2);color:var(--text);align-items:center;justify-content:center;font-size:14px;cursor:pointer;flex-shrink:0;}
+.sb-backdrop{display:none;}
+
+/* RESPONSIVE */
+@media (hover:none){.umsg-actions{opacity:1;}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:min(280px,85vw);z-index:250;transform:translateX(-100%);transition:transform .25s ease,background .25s;box-shadow:0 0 40px var(--shadow2);}
+  .app.sb-open .sidebar{transform:none;}
+  .app.sb-open .sb-backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:240;}
+  .menu-btn{display:flex;}
+  .topbar{padding:10px 16px;gap:10px;}
+  .t-name{font-size:15px;}
+  .past-banner{padding:8px 16px;gap:10px;}
+  .chat{padding:20px 16px;gap:20px;}
+  .input-area{padding:10px 16px calc(12px + env(safe-area-inset-bottom));}
+  .dyn-suggest{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 8px;padding:0 16px;scrollbar-width:none;}
+  .dyn-suggest::-webkit-scrollbar{display:none;}
+  .dyn-text{white-space:nowrap;}
+  /* 16px stops iOS zooming into focused inputs */
+  .ibox,.hist-search-box,.pop-search input,.cr-inputs input{font-size:16px;}
+  .recap-header{padding:12px 14px;align-items:flex-start;}
+  .recap-closed-badges{flex-wrap:wrap;}
+  .recap-item{padding:12px 14px;}
+  .brief,.icard{padding:20px;}
+  .brief-greeting{font-size:20px;}
+  .pa{padding:16px;}
+  .pa-action,.ic-atxt{font-size:19px;}
+  .city-split{grid-template-columns:minmax(0,1fr);}
+  .city-col{min-width:0;padding:14px;}
+  .ctbl{display:block;overflow-x:auto;white-space:nowrap;}
+  .ubub{max-width:85%;}
+  .export-strip{flex-wrap:wrap;}
+  .del-modal{padding:20px;}
+}
+@media (max-width:420px){
+  .tg-lbl{display:none;}
+  .tg{padding:5px 8px;}
+  .brief,.icard{padding:16px;}
+}
 </style>
 </head>
 <body>
@@ -339,9 +382,10 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
   </div>
 </div>
 
-<div class="app">
+<div class="app" id="app">
+  <div class="sb-backdrop" onclick="toggleSidebar(false)"></div>
   <!-- SIDEBAR: simplified nav — Home, Investigations, Actions only -->
-  <div class="sidebar">
+  <div class="sidebar" id="sidebar">
     <div class="sb-head">
       <div class="logo"><div class="logo-dot"></div>RoamIQ</div>
       <div class="logo-tag">Restaurant Intelligence</div>
@@ -395,9 +439,12 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
   <!-- MAIN -->
   <div class="main">
     <div class="topbar">
-      <div>
-        <div class="t-name" id="topbarTitle">Good morning, Arjun</div>
-        <div class="t-sub" id="topbarSub">Monday, 8 June 2026</div>
+      <div class="tb-left">
+        <button class="menu-btn" onclick="toggleSidebar(true)" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+        <div style="min-width:0;">
+          <div class="t-name" id="topbarTitle">Good morning, Arjun</div>
+          <div class="t-sub" id="topbarSub">Monday, 8 June 2026</div>
+        </div>
       </div>
       <div class="tg" onclick="toggleTheme()">
         <span class="tg-lbl" id="themeLabel">Light</span>
@@ -440,6 +487,12 @@ let activeThreadId = 'current';
 let isPastThread = false;
 
 const chatEl = document.getElementById('chat');
+
+/* Mobile drawer: close after picking anything in the sidebar */
+function toggleSidebar(open){document.getElementById('app').classList.toggle('sb-open',open);}
+document.getElementById('sidebar').addEventListener('click',e=>{
+  if(e.target.closest('.nav,.hist-item,.new-thread-btn')) toggleSidebar(false);
+});
 const ibox = document.getElementById('ibox');
 const sbtn = document.getElementById('sbtn');
 
@@ -1268,7 +1321,7 @@ function renderInvestigations(){
       + '<div style="flex:1;padding:18px 24px;border-right:1px solid var(--border);"><div style="font-size:30px;font-weight:600;color:var(--text);line-height:1;">' + (counts.urgent+counts.watching) + '</div><div style="font-size:12px;color:var(--text3);margin-top:4px;">Open</div></div>'
       + '<div style="flex:1;padding:18px 24px;"><div style="font-size:30px;font-weight:600;color:var(--green);line-height:1;">' + counts.resolved + '</div><div style="font-size:12px;color:var(--text3);margin-top:4px;">Resolved this week</div></div>'
     + '</div>'
-    + '<div style="display:flex;align-items:center;gap:6px;">' + ['urgent','watching','resolved'].map(tabBtn).join('') + '</div>'
+    + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + ['urgent','watching','resolved'].map(tabBtn).join('') + '</div>'
     + '<div id="inv-list"></div>'
   + '</div>';
 
@@ -1363,7 +1416,7 @@ function renderActions(){
       + '<div style="flex:1;padding:18px 24px;border-right:1px solid var(--border);"><div style="font-size:30px;font-weight:600;color:var(--text);line-height:1;">' + (counts.urgent+counts.open) + '</div><div style="font-size:12px;color:var(--text3);margin-top:4px;">Open</div></div>'
       + '<div style="flex:1;padding:18px 24px;"><div style="font-size:30px;font-weight:600;color:var(--green);line-height:1;">' + counts.done + '</div><div style="font-size:12px;color:var(--text3);margin-top:4px;">Done this week</div></div>'
     + '</div>'
-    + '<div style="display:flex;align-items:center;gap:6px;">' + ['urgent','open','done'].map(tabBtn).join('') + '</div>'
+    + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + ['urgent','open','done'].map(tabBtn).join('') + '</div>'
     + '<div id="act-list"></div>'
   + '</div>';
 
